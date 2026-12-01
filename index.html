@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Creations — Client Gallery & Studio Portal</title>
+<style>
+:root {
+  --gold: #e2b13c;
+  --gold-light: #f7e8bd;
+  --navy: #0e141b;
+  --navy2: #161f2a;
+  --cream: #f8f6f0;
+  --muted: rgba(248, 246, 240, 0.68);
+  --ink: #20252b;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--cream); color: var(--navy); font-family: var(--sans); line-height: 1.6; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+.wrap { max-width: 1160px; margin: auto; padding: 0 28px; }
+
+/* Admin Control Bar */
+.admin-bar { background: #ffffff; border-bottom: 1px solid #e2ded4; padding: 14px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+.admin-inner { max-width: 1160px; margin: auto; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.admin-title { font-weight: 700; font-size: 13px; letter-spacing: 0.04em; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.admin-badge { background: var(--gold); color: var(--navy); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 3px; text-transform: uppercase; }
+.admin-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.file-btn, .admin-btn { border: 1px solid var(--navy); background: var(--navy); color: var(--cream); padding: 9px 14px; border-radius: 4px; font-size: 12.5px; font-weight: 700; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; }
+.file-btn:hover, .admin-btn:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.admin-btn.alt { background: transparent; color: var(--navy); }
+.admin-btn.alt:hover { background: rgba(14,20,27,0.08); }
+.admin-btn.gold { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.admin-btn.gold:hover { background: #cfa030; }
+#fileInput { display: none; }
+
+/* Header / Hero */
+.g-head { background: var(--navy); color: var(--cream); padding: 74px 24px 62px; text-align: center; }
+.brandmark { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.logo-icon { width: 42px; height: 42px; }
+.brandname { font-family: var(--serif); font-size: 20px; text-align: left; line-height: 1.1; letter-spacing: 0.05em; }
+.brandname small { display: block; font-family: var(--sans); font-size: 9px; letter-spacing: 0.22em; color: var(--gold); font-weight: 600; margin-top: 3px; }
+.eyebrow { display: block; color: var(--gold); font-size: 11px; letter-spacing: 0.2em; font-weight: 800; text-transform: uppercase; }
+.g-head h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 6vw, 58px); line-height: 1.1; margin: 16px 0 12px; }
+.g-head p { max-width: 590px; margin: 0 auto; color: var(--muted); font-size: 15px; }
+.g-head .notes { margin-top: 14px; color: rgba(248,246,240,0.48); font-style: italic; font-size: 14px; }
+
+/* Gallery Main */
+.toolbar { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; gap: 14px; flex-wrap: wrap; }
+.count { font-size: 13.5px; color: rgba(14,20,27,0.65); font-weight: 600; }
+.toolbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 4px; border: 1px solid var(--navy); background: var(--navy); color: var(--cream); font-size: 12.5px; font-weight: 700; text-decoration: none; transition: all 0.2s ease; cursor: pointer; }
+.btn:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.btn.btn-outline { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+.btn.btn-outline:hover { background: var(--navy); color: var(--cream); }
+.g-grid { column-count: 3; column-gap: 20px; padding-bottom: 76px; }
+.g-item { break-inside: avoid; margin-bottom: 20px; background: #ffffff; box-shadow: 0 10px 30px rgba(14,20,27,0.06); border-radius: 4px; overflow: hidden; border: 1px solid rgba(14,20,27,0.05); position: relative; }
+.g-img-wrap { cursor: zoom-in; overflow: hidden; background: #e0ded9; }
+.g-item img { width: 100%; display: block; transition: transform 0.5s ease; }
+.g-item:hover img { transform: scale(1.03); }
+.g-actions { display: flex; border-top: 1px solid rgba(14,20,27,0.08); }
+.g-dl { flex: 1; text-align: center; padding: 11px; font-size: 12px; font-weight: 700; color: var(--navy); background: var(--cream); text-decoration: none; transition: background 0.2s ease; }
+.g-dl:hover { background: var(--gold); color: var(--navy); }
+.g-del { background: #fff0f0; color: #c53030; border: none; border-left: 1px solid rgba(14,20,27,0.08); padding: 0 14px; font-size: 14px; font-weight: bold; transition: background 0.2s; }
+.g-del:hover { background: #feb2b2; }
+.empty { padding: 80px 20px; text-align: center; border: 2px dashed rgba(14,20,27,0.18); border-radius: 6px; margin-bottom: 80px; background: rgba(255,255,255,0.4); }
+.empty h2 { font-family: var(--serif); font-weight: 400; margin: 0 0 10px; font-size: 26px; }
+.empty p { color: rgba(14,20,27,0.6); font-size: 14.5px; margin: 0 auto 22px; max-width: 440px; }
+
+/* Minimal & Scannable Services Catalog Section */
+.studio { background: var(--navy); color: var(--cream); padding: 96px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+.studio-header { text-align: center; max-width: 600px; margin: 0 auto 56px; }
+.studio-eyebrow { color: var(--gold); font-size: 11px; letter-spacing: 0.22em; font-weight: 800; text-transform: uppercase; display: block; margin-bottom: 12px; }
+.studio h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4.5vw, 44px); line-height: 1.15; margin: 0 0 14px; }
+.studio-copy { color: rgba(248,246,240,0.65); font-size: 15px; margin: 0; }
+
+.catalog-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.cat-card { background: var(--navy2); border: 1px solid rgba(248,246,240,0.08); border-radius: 6px; padding: 32px 28px; display: flex; flex-direction: column; transition: border-color 0.25s ease, transform 0.25s ease; }
+.cat-card:hover { border-color: rgba(226,177,60,0.45); transform: translateY(-2px); }
+.cat-tag { color: var(--gold); font-size: 10.5px; letter-spacing: 0.18em; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
+.cat-card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; margin: 0 0 8px; color: var(--cream); }
+.cat-desc { color: rgba(248,246,240,0.58); font-size: 13.5px; margin: 0 0 24px; line-height: 1.5; }
+
+.price-list { list-style: none; padding: 0; margin: auto 0 0; border-top: 1px solid rgba(248,246,240,0.08); }
+.price-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 13px 0; border-bottom: 1px solid rgba(248,246,240,0.06); font-size: 14px; }
+.price-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.p-name { color: rgba(248,246,240,0.88); }
+.p-name small { display: block; font-size: 11.5px; color: rgba(248,246,240,0.45); margin-top: 2px; }
+.p-val { color: var(--gold); font-weight: 700; white-space: nowrap; font-size: 14px; }
+
+/* Call To Action */
+.cta { text-align: center; padding: 92px 24px; background: #ffffff; }
+.cta .eyebrow { color: var(--navy); opacity: 0.8; font-size: 11px; letter-spacing: 0.2em; font-weight: 800; }
+.cta h2 { font-family: var(--serif); font-size: clamp(32px, 5vw, 50px); font-weight: 400; line-height: 1.1; margin: 14px 0; }
+.cta p { max-width: 520px; margin: 0 auto 28px; color: rgba(14,20,27,0.65); font-size: 15px; }
+.cta-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.cta .primary { background: var(--navy); color: var(--cream); border: 1px solid var(--navy); padding: 13px 26px; border-radius: 4px; font-weight: 700; transition: all 0.2s ease; text-decoration: none; }
+.cta .primary:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.cta .secondary { background: transparent; color: var(--navy); border: 1px solid var(--navy); padding: 13px 26px; border-radius: 4px; font-weight: 700; transition: all 0.2s ease; text-decoration: none; }
+.cta .secondary:hover { background: var(--navy); color: var(--cream); }
+
+/* Footer */
+footer { background: #ebe6da; text-align: center; padding: 40px 24px; color: rgba(14,20,27,0.6); font-size: 13px; border-top: 1px solid #dfd9cb; }
+footer strong { display: block; font-family: var(--serif); font-size: 20px; color: var(--navy); font-weight: 400; margin-bottom: 6px; }
+footer a { color: var(--navy); text-decoration: none; margin: 0 10px; font-weight: 600; }
+footer a:hover { color: var(--gold); }
+
+/* Lightbox & Toast */
+.lightbox { position: fixed; inset: 0; background: rgba(8,11,15,0.96); z-index: 500; display: none; align-items: center; justify-content: center; padding: 35px; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 92vw; max-height: 86vh; object-fit: contain; }
+.close { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(248,246,240,0.2); background: rgba(248,246,240,0.08); color: var(--cream); font-size: 20px; transition: all 0.2s ease; }
+.close:hover { background: var(--gold); color: var(--navy); }
+.toast { position: fixed; right: 22px; bottom: 22px; background: var(--navy); color: var(--cream); padding: 14px 20px; border-left: 4px solid var(--gold); font-size: 13px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); z-index: 700; display: none; border-radius: 0 4px 4px 0; }
+.toast.show { display: block; }
+
+/* Responsive Adjustments */
+@media(max-width: 920px) {
+  .catalog-cards { grid-template-columns: 1fr; max-width: 540px; margin: 0 auto; }
+}
+@media(max-width: 850px) {
+  .g-grid { column-count: 2; }
+}
+@media(max-width: 540px) {
+  .g-grid { column-count: 1; }
+  .wrap { padding: 0 18px; }
+  .g-head { padding-top: 58px; }
+  .admin-inner { flex-direction: column; align-items: flex-start; }
+  .toolbar-actions { width: 100%; justify-content: space-between; }
+  .btn { flex: 1; text-align: center; justify-content: center; }
+  .cat-card { padding: 26px 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ADMIN CONTROLS BAR (Hidden in Client Mode) -->
+<div class="admin-bar" id="adminBar">
+ <div class="admin-inner">
+ <div>
+ <div class="admin-title">
+   Gift Creations Studio Owner Dashboard
+   <span class="admin-badge">Admin Mode</span>
+ </div>
+ <div style="font-size: 12px; color: #6b6b67; margin-top: 2px;">Upload photos here, then click <strong>Export Client Gallery File</strong> to send to your client.</div>
+ </div>
+ <div class="admin-actions">
+ <label class="file-btn" for="fileInput">＋ Add Photos</label>
+ <button class="admin-btn alt" id="demoBtn">Load Demo</button>
+ <button class="admin-btn alt" id="clearBtn">Clear</button>
+ <button class="admin-btn gold" id="exportClientBtn">⚡ Export Client Gallery File</button>
+ <input id="fileInput" type="file" accept="image/*" multiple>
+ </div>
+ </div>
+</div>
+
+<!-- CLIENT HEADER -->
+<header class="g-head">
+ <div class="brandmark">
+ <svg class="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <path d="M15 35C15 32.2386 17.2386 30 20 30H32L37 22H63L68 30H80C82.7614 30 85 32.2386 85 35V75C85 77.7614 82.7614 80 80 80H20C17.2386 80 15 77.7614 15 75V35Z" stroke="#f8f6f0" stroke-width="4" stroke-linejoin="round"/>
+   <circle cx="50" cy="55" r="20" stroke="#f8f6f0" stroke-width="4"/>
+   <path d="M50 35 L58 45 L48 55 Z" fill="#e2b13c"/>
+ </svg>
+ <div class="brandname">GIFT CREATIONS<small>PHOTOGRAPHY &amp; VIDEOGRAPHY</small></div>
+ </div>
+ <span class="eyebrow">YOUR PRIVATE GALLERY IS READY</span>
+ <h1 id="gTitle">Real Moments, Timeless Memories</h1>
+ <p id="gFor">Prepared especially for our valued client</p>
+ <p class="notes">“Thank you for choosing Gift Creations Nakuru to capture your special session.”</p>
+</header>
+
+<main>
+ <div class="wrap">
+ <div class="toolbar">
+ <span class="count" id="gCount">0 photos</span>
+ <div class="toolbar-actions">
+   <a href="#servicesSection" class="btn btn-outline">✨ Our Services</a>
+   <button class="btn" id="dlAllBtn">↓ Download All Photos</button>
+ </div>
+ </div>
+
+ <div id="emptyState" class="empty">
+ <h2>Your photos will appear here.</h2>
+ <p id="emptyNote">Click <strong>＋ Add Photos</strong> above to upload images for your client gallery.</p>
+ </div>
+
+ <div class="g-grid" id="gGrid"></div>
+ </div>
+
+ <!-- MINIMAL & SCANNABLE SERVICES CATALOG SECTION -->
+ <section class="studio" id="servicesSection">
+ <div class="wrap">
+   <div class="studio-header">
+     <span class="studio-eyebrow">Services &amp; Rates</span>
+     <h2>Simple, Transparent Packages</h2>
+     <p class="studio-copy">Tailored photography, prints, and styling in Nakuru for your next milestone.</p>
+   </div>
+
+   <div class="catalog-cards">
+     <!-- Card 1: Outdoor -->
+     <div class="cat-card">
+       <span class="cat-tag">01 · Location</span>
+       <h3>Outdoor Shoots</h3>
+       <p class="cat-desc">Natural lighting and vibrant backdrops at your preferred location.</p>
+       <ul class="price-list">
+         <li>
+           <span class="p-name">Per Edited Photo</span>
+           <span class="p-val">KSH 250</span>
+         </li>
+         <li>
+           <span class="p-name">Outdoor Session<small>Minimum 10 edited photos</small></span>
+           <span class="p-val">KSH 2,250</span>
+         </li>
+       </ul>
+     </div>
+
+     <!-- Card 2: Studio -->
+     <div class="cat-card">
+       <span class="cat-tag">02 · Portraits</span>
+       <h3>Studio Sessions</h3>
+       <p class="cat-desc">Professional indoor lighting with physical prints included.</p>
+       <ul class="price-list">
+         <li>
+           <span class="p-name">Children Session<small>10 photos + A3 wall mount</small></span>
+           <span class="p-val">KSH 4,500</span>
+         </li>
+         <li>
+           <span class="p-name">Couple Session<small>10 photos + A3 wall mount</small></span>
+           <span class="p-val">KSH 4,500</span>
+         </li>
+         <li>
+           <span class="p-name">Family Session<small>15 photos + A3 mount + Flash</small></span>
+           <span class="p-val">KSH 5,500</span>
+         </li>
+       </ul>
+     </div>
+
+     <!-- Card 3: Prints & Styling -->
+     <div class="cat-card">
+       <span class="cat-tag">03 · Prints &amp; Extras</span>
+       <h3>Mounts &amp; Styling</h3>
+       <p class="cat-desc">Preserve your favorite frames and complete your shoot look.</p>
+       <ul class="price-list">
+         <li>
+           <span class="p-name">Photo Mounts<small>Sizes A5, A4, A3, A2 &amp; A1</small></span>
+           <span class="p-val">From KSH 800</span>
+         </li>
+         <li>
+           <span class="p-name">Gown Rentals<small>Selection of shoot dresses</small></span>
+           <span class="p-val">KSH 150</span>
+         </li>
+         <li>
+           <span class="p-name">Studio Makeup<small>Professional glam session</small></span>
+           <span class="p-val">From KSH 1,000</span>
+         </li>
+       </ul>
+     </div>
+   </div>
+ </div>
+ </section>
+
+ <!-- BOOKING CTA -->
+ <section class="cta">
+ <span class="eyebrow">BOOK YOUR NEXT SESSION</span>
+ <h2>Ready to create more magic?</h2>
+ <p>Book your next photoshoot or inquire about video production for your upcoming event.</p>
+ <div class="cta-actions">
+ <a class="primary" href="https://wa.me/254783242522" target="_blank">Book via WhatsApp</a>
+ <a class="secondary" href="tel:0783242522">Call 0783 242 522</a>
+ </div>
+ </section>
+</main>
+
+<footer>
+ <strong>Gift Creations Photography &amp; Videography</strong>
+ Nakuru, Kenya · Pro Quality Services
+ <div style="margin-top: 10px;">
+ <a href="tel:0783242522">📞 0783 242 522</a>
+ <a href="mailto:giftcreations254@gmail.com">✉️ giftcreations254@gmail.com</a>
+ </div>
+ <div style="margin-top: 14px; font-size: 12px; opacity: 0.7;">Nakuru | Real Moments. Timeless Memories.</div>
+</footer>
+
+<!-- LIGHTBOX & TOAST -->
+<div class="lightbox" id="lightbox">
+ <button class="close" id="closeBtn">✕</button>
+ <img id="lightboxImg" src="" alt="">
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+ const urlParams = new URLSearchParams(window.location.search);
+ const isClientMode = urlParams.get('mode') === 'client' || window.IS_CLIENT_FILE === true;
+
+ const adminBar = document.getElementById('adminBar');
+ const input = document.getElementById('fileInput');
+ const grid = document.getElementById('gGrid');
+ const empty = document.getElementById('emptyState');
+ const emptyNote = document.getElementById('emptyNote');
+ const count = document.getElementById('gCount');
+ const toast = document.getElementById('toast');
+ const storedImages = [];
+
+ if (isClientMode) {
+   if (adminBar) adminBar.style.display = 'none';
+   if (emptyNote) emptyNote.textContent = 'Photos for this gallery session will appear here once loaded.';
+ }
+
+ function message(text){
+   toast.textContent = text;
+   toast.classList.add('show');
+   setTimeout(() => toast.classList.remove('show'), 2800);
+ }
+
+ function processAndAddFile(file) {
+   if(!file.type.startsWith('image/')) return;
+   const reader = new FileReader();
+   reader.onload = function(e) {
+     const dataUrl = e.target.result;
+     storedImages.push({ name: file.name, url: dataUrl });
+     renderSingleImage(file.name, dataUrl);
+     update();
+   };
+   reader.readAsDataURL(file);
+ }
+
+ function renderSingleImage(name, url) {
+   const item = document.createElement('div');
+   item.className = 'g-item';
+   
+   const wrap = document.createElement('div');
+   wrap.className = 'g-img-wrap';
+   
+   const img = document.createElement('img');
+   img.src = url;
+   img.alt = name;
+   img.loading = 'lazy';
+   wrap.appendChild(img);
+   
+   wrap.addEventListener('click', () => {
+     document.getElementById('lightboxImg').src = url;
+     document.getElementById('lightbox').classList.add('open');
+     document.body.style.overflow = 'hidden';
+   });
+   
+   const actions = document.createElement('div');
+   actions.className = 'g-actions';
+
+   const dl = document.createElement('a');
+   dl.className = 'g-dl';
+   dl.href = url;
+   dl.download = name;
+   dl.textContent = '↓ Download Photo';
+   actions.appendChild(dl);
+
+   if (!isClientMode) {
+     const del = document.createElement('button');
+     del.className = 'g-del';
+     del.innerHTML = '✕';
+     del.title = 'Remove Photo';
+     del.onclick = (e) => {
+       e.stopPropagation();
+       item.remove();
+       const idx = storedImages.findIndex(i => i.url === url);
+       if (idx > -1) storedImages.splice(idx, 1);
+       update();
+     };
+     actions.appendChild(del);
+   }
+   
+   item.append(wrap, actions);
+   grid.appendChild(item);
+ }
+
+ function update(){
+   const n = grid.querySelectorAll('.g-item').length;
+   count.textContent = n + ' ' + (n === 1 ? 'photo' : 'photos');
+   empty.style.display = n ? 'none' : 'block';
+ }
+
+ if (input) {
+   input.addEventListener('change', e => {
+     if(e.target.files.length){
+       [...e.target.files].forEach(f => processAndAddFile(f));
+       message(e.target.files.length + ' photo' + (e.target.files.length === 1 ? '' : 's') + ' added');
+     }
+     input.value = '';
+   });
+ }
+
+ const clearBtn = document.getElementById('clearBtn');
+ if (clearBtn) {
+   clearBtn.addEventListener('click', () => {
+     grid.innerHTML = '';
+     storedImages.length = 0;
+     update();
+     message('Gallery cleared');
+   });
+ }
+
+ document.getElementById('dlAllBtn').addEventListener('click', () => {
+   const links = [...grid.querySelectorAll('.g-dl')];
+   if(!links.length){ message('No photos to download'); return; }
+   links.forEach((a, i) => setTimeout(() => a.click(), i * 350));
+   message('Downloading ' + links.length + ' photos…');
+ });
+
+ const demoBtn = document.getElementById('demoBtn');
+ if (demoBtn) {
+   demoBtn.addEventListener('click', () => {
+     const demo = [
+       ['https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1000&q=85', 'outdoor-portrait.jpg'],
+       ['https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85', 'couple-session.jpg'],
+       ['https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=85', 'studio-shoot.jpg'],
+       ['https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1000&q=85', 'family-session.jpg']
+     ];
+     demo.forEach(([src, name]) => {
+       storedImages.push({ name, url: src });
+       renderSingleImage(name, src);
+     });
+     update();
+     message('Demo gallery loaded');
+   });
+ }
+
+ const exportClientBtn = document.getElementById('exportClientBtn');
+ if (exportClientBtn) {
+   exportClientBtn.addEventListener('click', () => {
+     if (storedImages.length === 0) {
+       alert('Please add some photos before exporting the client gallery.');
+       return;
+     }
+
+     let clientHTML = document.documentElement.outerHTML;
+     clientHTML = clientHTML.replace('<head>', '<head><script>window.IS_CLIENT_FILE = true;<\/script>');
+     clientHTML = clientHTML.replace(/<div class="admin-bar" id="adminBar">[\s\S]*?<\/div>\s*<!-- CLIENT HEADER -->/, '<!-- CLIENT HEADER -->');
+     clientHTML = clientHTML.replace(/\/\* Admin Control Bar \*\/[\s\S]*?\/\* Header \//, '/* Header /');
+
+     const blob = new Blob([clientHTML], { type: 'text/html' });
+     const a = document.createElement('a');
+     a.href = URL.createObjectURL(blob);
+     a.download = 'Gift_Creations_Client_Gallery.html';
+     document.body.appendChild(a);
+     a.click();
+     document.body.removeChild(a);
+     message('Clean Client HTML file generated!');
+   });
+ }
+
+ document.getElementById('closeBtn').addEventListener('click', close);
+ document.getElementById('lightbox').addEventListener('click', e => {
+   if(e.target.id === 'lightbox') close();
+ });
+ document.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+ 
+ function close(){
+   document.getElementById('lightbox').classList.remove('open');
+   document.body.style.overflow = '';
+ }
+})();
+</script>
+</body>
+</html>
