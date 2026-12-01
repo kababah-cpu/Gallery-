@@ -59,6 +59,7 @@ button { cursor: pointer; }
 .g-grid { column-count: 3; column-gap: 20px; padding-bottom: 76px; }
 .g-item { break-inside: avoid; margin-bottom: 20px; background: #ffffff; box-shadow: 0 10px 30px rgba(14,20,27,0.06); border-radius: 4px; overflow: hidden; border: 1px solid rgba(14,20,27,0.05); position: relative; }
 .g-img-wrap { cursor: zoom-in; overflow: hidden; background: #e0ded9; }
+.g-img-wrap:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .g-item img { width: 100%; display: block; transition: transform 0.5s ease; }
 .g-item:hover img { transform: scale(1.03); }
 .g-actions { display: flex; border-top: 1px solid rgba(14,20,27,0.08); }
@@ -286,8 +287,8 @@ footer a:hover { color: var(--gold); }
 </footer>
 
 <!-- LIGHTBOX & TOAST -->
-<div class="lightbox" id="lightbox">
- <button class="close" id="closeBtn">✕</button>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+ <button class="close" id="closeBtn" type="button" aria-label="Close photo viewer">✕</button>
  <img id="lightboxImg" src="" alt="">
 </div>
 <div class="toast" id="toast"></div>
@@ -335,18 +336,15 @@ footer a:hover { color: var(--gold); }
    
    const wrap = document.createElement('div');
    wrap.className = 'g-img-wrap';
+   wrap.setAttribute('role', 'button');
+   wrap.setAttribute('tabindex', '0');
+   wrap.setAttribute('aria-label', 'Open ' + name + ' in the photo viewer');
    
    const img = document.createElement('img');
    img.src = url;
    img.alt = name;
    img.loading = 'lazy';
    wrap.appendChild(img);
-   
-   wrap.addEventListener('click', () => {
-     document.getElementById('lightboxImg').src = url;
-     document.getElementById('lightbox').classList.add('open');
-     document.body.style.overflow = 'hidden';
-   });
    
    const actions = document.createElement('div');
    actions.className = 'g-actions';
@@ -376,6 +374,35 @@ footer a:hover { color: var(--gold); }
    item.append(wrap, actions);
    grid.appendChild(item);
  }
+
+ let lastFocusedGalleryItem = null;
+
+ function openLightbox(src, alt) {
+   const lightboxImg = document.getElementById('lightboxImg');
+   lastFocusedGalleryItem = document.activeElement;
+   lightboxImg.src = src;
+   lightboxImg.alt = alt || 'Gallery photograph';
+   document.getElementById('lightbox').classList.add('open');
+   document.body.style.overflow = 'hidden';
+   document.getElementById('closeBtn').focus();
+ }
+
+ // Delegated handlers also work in exported client files, where dynamically
+ // attached per-photo listeners would otherwise be lost during HTML export.
+ grid.addEventListener('click', e => {
+   const wrap = e.target.closest('.g-img-wrap');
+   if (!wrap) return;
+   const img = wrap.querySelector('img');
+   if (img) openLightbox(img.src, img.alt);
+ });
+
+ grid.addEventListener('keydown', e => {
+   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.g-img-wrap')) {
+     e.preventDefault();
+     const img = e.target.querySelector('img');
+     if (img) openLightbox(img.src, img.alt);
+   }
+ });
 
  function update(){
    const n = grid.querySelectorAll('.g-item').length;
@@ -459,8 +486,13 @@ footer a:hover { color: var(--gold); }
  document.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
  
  function close(){
-   document.getElementById('lightbox').classList.remove('open');
+   const lightbox = document.getElementById('lightbox');
+   if (!lightbox.classList.contains('open')) return;
+   lightbox.classList.remove('open');
    document.body.style.overflow = '';
+   if (lastFocusedGalleryItem && typeof lastFocusedGalleryItem.focus === 'function') {
+     lastFocusedGalleryItem.focus();
+   }
  }
 })();
 </script>
